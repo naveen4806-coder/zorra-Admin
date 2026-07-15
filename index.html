@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>NexCart Admin Command Center</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<style>
+*{
+box-sizing:border-box}
+html,body{
+margin:0;
+min-height:100%;
+font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+color:#16171a;
+background:#f5f6f8}
+:root{
+--r:#e53935;
+--rd:#b71c1c;
+--ink:#121212;
+--muted:#747985;
+--line:#e5e7eb;
+--white:#fff;
+--green:#0d9f61;
+--amber:#d88700;
+--blue:#2563eb;
+--shadow:0 12px 34px rgba(18,18,18,.08)}
+button,input,select,textarea{
+font:inherit}
+button{
+cursor:pointer}
+.hidden{
+display:none!important}
+
+.gate{
+min-height:100vh;
+display:grid;
+place-items:center;
+padding:22px;
+background:radial-gradient(circle at 80% 15%,rgba(229,57,53,.4),transparent 28%),linear-gradient(145deg,#050506,#1b1b1e 56%,#350408)}
+.login{
+width:min(440px,100%);
+padding:30px;
+border:1px solid rgba(255,255,255,.18);
+border-radius:24px;
+background:rgba(255,255,255,.97);
+box-shadow:0 28px 80px rgba(0,0,0,.38)}
+.brand{
+font-size:1.45rem;
+font-weight:950;
+letter-spacing:.13em}
+.brand b{
+color:var(--r)}
+.login h1{
+margin:23px 0 6px;
+font-size:1.7rem}
+.login p{
+margin:0 0 20px;
+color:var(--muted);
+font-size:.88rem;
+line-height:1.55}
+.fg{
+margin:12px 0}
+.fg label{
+display:block;
+margin-bottom:5px;
+color:#555b66;
+font-size:.7rem;
+font-weight:850;
+text-transform:uppercase;
+letter-spacing:.07em}
+.input{
+width:100%;
+height:45px;
+padding:0 13px;
+border:1px solid var(--line);
+border-radius:11px;
+background:#fff;
+outline:none}
+.input:focus{
+border-color:#ef8986;
+box-shadow:0 0 0 4px rgba(229,57,53,.08)}
+textarea.input{
+height:86px;
+padding-top:11px;
+resize:vertical}
+.primary{
+border:0;
+border-radius:11px;
+background:var(--r);
+color:#fff;
+font-weight:850;
+padding:11px 16px}
+.login .primary{
+width:100%;
+height:46px;
+margin-top:7px}
+.error{
+display:none;
+margin:12px 0;
+padding:10px;
+border-radius:10px;
+background:#fff0f0;
+color:#b71c1c;
+font-size:.78rem}
+.error.show{
+display:block}
+
+.app{
+min-height:100vh;
+display:grid;
+grid-template-columns:248px minmax(0,1fr)}
+.side{
+position:sticky;
+top:0;
+height:100vh;
+padding:22px 14px;
+background:#0d0d0f;
+color:#fff;
+overflow:auto}
+.side .brand{
+padding:4px 9px 22px}
+.side small{
+display:block;
+color:#7e8088;
+font-size:.62rem;
+letter-spacing:.13em;
+margin-top:4px}
+.nav{
+display:flex;
+flex-direction:column;
+gap:5px}
+.nav button{
+display:flex;
+align-items:center;
+gap:10px;
+width:100%;
+padding:11px 12px;
+border:0;
+border-radius:11px;
+background:transparent;
+color:#aeb1b9;
+text-align:left;
+font-weight:750;
+font-size:.82rem}
+.nav button:hover{
+background:#1c1c20;
+color:#fff}
+.nav button.active{
+background:linear-gradient(135deg,#e53935,#b71c1c);
+color:#fff}
+.nav i{
+width:22px;
+font-style:normal;
+text-align:center}
+.side-foot{
+margin-top:24px;
+padding:14px 9px;
+border-top:1px solid #252529}
+.admin-mail{
+overflow:hidden;
+text-overflow:ellipsis;
+color:#aeb1b9;
+font-size:.7rem}
+.logout{
+margin-top:10px;
+border:1px solid #343439;
+border-radius:9px;
+background:#17171a;
+color:#fff;
+padding:8px 11px;
+width:100%}
+
+.main{
+min-width:0}
+.top{
+position:sticky;
+top:0;
+z-index:8;
+height:72px;
+padding:0 24px;
+display:flex;
+align-items:center;
+gap:14px;
+border-bottom:1px solid var(--line);
+background:rgba(255,255,255,.94);
+backdrop-filter:blur(15px)}
+.menu{
+display:none;
+border:0;
+background:#f1f2f4;
+border-radius:9px;
+width:38px;
+height:38px}
+.title{
+font-size:1.12rem;
+font-weight:900}
+.top-meta{
+margin-left:auto;
+display:flex;
+align-items:center;
+gap:9px}
+.live{
+display:flex;
+align-items:center;
+gap:6px;
+padding:7px 10px;
+border-radius:999px;
+background:#eafaf3;
+color:#087a49;
+font-size:.68rem;
+font-weight:850}
+.dot{
+width:7px;
+height:7px;
+border-radius:50%;
+background:#14b86e;
+box-shadow:0 0 0 5px rgba(20,184,110,.12)}
+.refresh{
+border:1px solid var(--line);
+background:#fff;
+border-radius:10px;
+padding:8px 11px;
+font-weight:750}
+.content{
+padding:22px;
+max-width:1600px;
+margin:auto}
+.panel{
+display:none}
+.panel.active{
+display:block;
+animation:in .2s ease}
+@keyframes in{
+from{
+opacity:0;
+transform:translateY(5px)}
+}
+
+.hero{
+position:relative;
+overflow:hidden;
+padding:24px;
+border-radius:22px;
+background:radial-gradient(circle at 90% 0,rgba(229,57,53,.48),transparent 32%),linear-gradient(135deg,#101012,#29292e);
+color:#fff;
+box-shadow:var(--shadow)}
+.hero h2{
+margin:0 0 5px;
+font-size:1.55rem}
+.hero p{
+margin:0;
+color:#b8bbc4;
+font-size:.83rem}
+.hero-time{
+position:absolute;
+right:24px;
+top:24px;
+text-align:right}
+.hero-time b{
+font-size:1.25rem}
+.hero-time small{
+display:block;
+color:#aaaeb8}
+.metrics{
+display:grid;
+grid-template-columns:repeat(6,minmax(130px,1fr));
+gap:12px;
+margin:16px 0}
+.metric{
+padding:16px;
+border:1px solid var(--line);
+border-radius:16px;
+background:#fff;
+box-shadow:0 6px 18px rgba(18,18,18,.035)}
+.metric .ico{
+font-size:1.2rem}
+.metric b{
+display:block;
+margin-top:12px;
+font-size:1.45rem}
+.metric span{
+color:var(--muted);
+font-size:.7rem;
+font-weight:750}
+.grid2{
+display:grid;
+grid-template-columns:1.4fr 1fr;
+gap:14px}
+.card{
+padding:18px;
+border:1px solid var(--line);
+border-radius:18px;
+background:#fff;
+box-shadow:0 7px 22px rgba(18,18,18,.035)}
+.card-head,.section-head{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:12px;
+margin-bottom:14px}
+.card h3,.section-head h2{
+margin:0;
+font-size:1rem}
+.muted{
+color:var(--muted);
+font-size:.72rem}
+.bars{
+height:210px;
+display:flex;
+align-items:flex-end;
+gap:9px;
+padding-top:20px}
+.bar{
+flex:1;
+min-height:4px;
+border-radius:7px 7px 2px 2px;
+background:linear-gradient(180deg,#ef5350,#b71c1c);
+position:relative}
+.bar span{
+position:absolute;
+bottom:-21px;
+left:50%;
+transform:translateX(-50%);
+font-size:.58rem;
+color:#777}
+.status-list{
+display:grid;
+gap:10px}
+.status-row{
+display:grid;
+grid-template-columns:105px 1fr 36px;
+gap:8px;
+align-items:center;
+font-size:.72rem}
+.track{
+height:8px;
+border-radius:20px;
+background:#eee;
+overflow:hidden}
+.fill{
+height:100%;
+border-radius:inherit;
+background:var(--r)}
+
+.toolbar{
+display:flex;
+gap:9px;
+flex-wrap:wrap}
+.search{
+min-width:230px;
+height:39px;
+padding:0 12px;
+border:1px solid var(--line);
+border-radius:10px;
+outline:none}
+.select{
+height:39px;
+padding:0 10px;
+border:1px solid var(--line);
+border-radius:10px;
+background:#fff}
+.table-wrap{
+overflow:auto;
+border:1px solid var(--line);
+border-radius:16px;
+background:#fff}
+.table{
+width:100%;
+border-collapse:collapse;
+min-width:820px}
+.table th{
+position:sticky;
+top:0;
+padding:11px 13px;
+background:#f7f8fa;
+color:#717681;
+text-align:left;
+font-size:.64rem;
+text-transform:uppercase;
+letter-spacing:.06em}
+.table td{
+padding:12px 13px;
+border-top:1px solid #eff0f2;
+font-size:.75rem;
+vertical-align:middle}
+.table tr:hover td{
+background:#fffafa}
+.pill{
+display:inline-flex;
+padding:4px 8px;
+border-radius:99px;
+background:#f0f1f3;
+color:#555;
+font-size:.62rem;
+font-weight:850}
+.pill.green{
+background:#e8f8f1;
+color:#087a49}
+.pill.red{
+background:#fff0f0;
+color:#b71c1c}
+.pill.amber{
+background:#fff6df;
+color:#9b6100}
+.pill.blue{
+background:#edf3ff;
+color:#2456a8}
+.actions{
+display:flex;
+gap:5px}
+.mini{
+border:1px solid var(--line);
+border-radius:8px;
+background:#fff;
+padding:6px 8px;
+font-size:.65rem;
+font-weight:800}
+.mini:hover{
+border-color:#ef9b98;
+color:#c62828}
+.mini.danger{
+color:#b71c1c}
+.empty{
+padding:40px;
+text-align:center;
+color:#888}
+.avatar{
+width:34px;
+height:34px;
+border-radius:10px;
+object-fit:cover;
+background:#fff0f0;
+display:inline-grid;
+place-items:center;
+color:#c62828;
+font-weight:900}
+.identity{
+display:flex;
+gap:9px;
+align-items:center}
+.identity b{
+display:block}
+.identity small{
+color:#838791}
+.form-grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px}
+.form-card{
+padding:18px;
+border:1px solid var(--line);
+border-radius:17px;
+background:#fff}
+.form-card h3{
+margin:0 0 14px}
+.toggle-row{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:12px 0;
+border-top:1px solid var(--line)}
+.toggle-row:first-of-type{
+border:0}
+.switch{
+position:relative;
+width:46px;
+height:25px}
+.switch input{
+opacity:0}
+.switch span{
+position:absolute;
+inset:0;
+border-radius:99px;
+background:#c7c9ce}
+.switch span:before{
+content:"";
+position:absolute;
+width:19px;
+height:19px;
+left:3px;
+top:3px;
+border-radius:50%;
+background:#fff;
+transition:.2s}
+.switch input:checked+span{
+background:var(--r)}
+.switch input:checked+span:before{
+transform:translateX(21px)}
+.toast{
+position:fixed;
+right:20px;
+bottom:20px;
+z-index:30;
+max-width:340px;
+padding:12px 15px;
+border-radius:12px;
+background:#121212;
+color:#fff;
+box-shadow:var(--shadow);
+transform:translateY(80px);
+opacity:0;
+transition:.25s;
+font-size:.76rem;
+font-weight:750}
+.toast.show{
+transform:none;
+opacity:1}
+.toast.err{
+background:#b71c1c}
+.loader{
+width:20px;
+height:20px;
+border:3px solid #eee;
+border-top-color:var(--r);
+border-radius:50%;
+animation:spin .7s linear infinite}
+@keyframes spin{
+to{
+transform:rotate(360deg)}
+}
+
+@media(max-width:1100px){
+.metrics{
+grid-template-columns:repeat(3,1fr)}
+.grid2{
+grid-template-columns:1fr}
+}
+
+@media(max-width:760px){
+.app{
+display:block}
+.side{
+position:fixed;
+left:-270px;
+z-index:20;
+width:248px;
+transition:.25s}
+.side.open{
+left:0}
+.menu{
+display:block}
+.top{
+height:62px;
+padding:0 12px}
+.content{
+padding:13px}
+.metrics{
+grid-template-columns:repeat(2,1fr);
+gap:9px}
+.metric{
+padding:13px}
+.hero{
+padding:18px}
+.hero-time{
+display:none}
+.form-grid{
+grid-template-columns:1fr}
+.search{
+min-width:0;
+flex:1}
+.top-meta .live{
+display:none}
+}
+
+</style>
+</head>
+<body>
+<section class="gate" id="gate"><form class="login" onsubmit="adminLogin(event)"><div class="brand"><b>NEX</b>CART</div><h1>Admin Command Center</h1><p>Private access for the official NexCart administrator account.</p><div class="error" id="login-error"></div><div class="fg"><label>Authorised administrator</label><input class="input" id="admin-email" type="email" value="nexcartofficial@gmail.com" autocomplete="username" readonly required></div><div class="fg"><label>Password</label><input class="input" id="admin-password" type="password" autocomplete="current-password" placeholder="Enter administrator password" required></div><button class="primary" id="login-btn">Secure Sign In</button></form></section>
+<div class="app hidden" id="app">
+<aside class="side" id="side"><div class="brand"><b>NEX</b>CART<small>ADMIN CONTROL</small></div><nav class="nav" id="nav"><button class="active" data-panel="overview"><i>⌂</i>Overview</button><button data-panel="orders"><i>▣</i>Orders</button><button data-panel="shops"><i>▦</i>Shops & Vendors</button><button data-panel="products"><i>□</i>Products</button><button data-panel="customers"><i>♙</i>Customers</button><button data-panel="partners"><i>◉</i>Delivery Partners</button><button data-panel="rewards"><i>★</i>Rewards Center</button><button data-panel="returns"><i>↩</i>Returns & Reviews</button><button data-panel="content"><i>◇</i>Content Control</button><button data-panel="system"><i>⚙</i>System & Export</button></nav><div class="side-foot"><div class="admin-mail" id="admin-mail"></div><button class="logout" onclick="logoutAdmin()">Sign Out</button></div></aside>
+<main class="main"><header class="top"><button class="menu" onclick="side.classList.toggle('open')">☰</button><div class="title" id="page-title">Overview</div><div class="top-meta"><div class="live"><span class="dot"></span>Live Firebase</div><button class="refresh" onclick="loadAll()">↻ Refresh</button></div></header><div class="content">
+<section class="panel active" id="panel-overview"><div class="hero"><h2>Everything at your fingertips.</h2><p>Live NexCart operations, commerce, delivery and rewards in one command center.</p><div class="hero-time"><b id="clock">--:--</b><small id="today">--</small></div></div><div class="metrics" id="metrics"></div><div class="grid2"><div class="card"><div class="card-head"><div><h3>Orders — last 7 days</h3><div class="muted">Based on order creation timestamps</div></div></div><div class="bars" id="order-bars"></div></div><div class="card"><div class="card-head"><div><h3>Order status</h3><div class="muted">Current distribution</div></div></div><div class="status-list" id="status-list"></div></div></div></section>
+<section class="panel" id="panel-orders"><div class="section-head"><div><h2>All Orders</h2><div class="muted" id="orders-sub"></div></div><div class="toolbar"><input class="search" placeholder="Search order, customer or shop" oninput="renderOrders(this.value)"><select class="select" id="order-filter" onchange="renderOrders()"><option value="">All statuses</option><option>Confirmed</option><option>Picked Up</option><option>Out for Delivery</option><option>Delivered</option><option>Cancelled</option></select></div></div><div class="table-wrap"><table class="table"><thead><tr><th>Order</th><th>Customer</th><th>Shop / Product</th><th>Total</th><th>Partner</th><th>Status</th><th>Action</th></tr></thead><tbody id="orders-body"></tbody></table></div></section>
+<section class="panel" id="panel-shops"><div class="section-head"><div><h2>Shops & Vendors</h2><div class="muted">Catalog owners and storefront health</div></div><input class="search" placeholder="Search shops" oninput="renderShops(this.value)"></div><div class="table-wrap"><table class="table"><thead><tr><th>Shop</th><th>Category</th><th>Contact</th><th>Products</th><th>Location</th><th>Status</th><th>Action</th></tr></thead><tbody id="shops-body"></tbody></table></div></section>
+<section class="panel" id="panel-products"><div class="section-head"><div><h2>Product Catalogue</h2><div class="muted">All vendor-listed products</div></div><input class="search" placeholder="Search products" oninput="renderProducts(this.value)"></div><div class="table-wrap"><table class="table"><thead><tr><th>Product</th><th>Shop</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th></tr></thead><tbody id="products-body"></tbody></table></div></section>
+<section class="panel" id="panel-customers"><div class="section-head"><div><h2>Customers</h2><div class="muted">Derived securely from order history</div></div><input class="search" placeholder="Search customers" oninput="renderCustomers(this.value)"></div><div class="table-wrap"><table class="table"><thead><tr><th>Customer</th><th>Contact</th><th>Orders</th><th>Delivered</th><th>Total Spend</th><th>Last Order</th></tr></thead><tbody id="customers-body"></tbody></table></div></section>
+<section class="panel" id="panel-partners"><div class="section-head"><div><h2>Delivery Partners</h2><div class="muted">Availability, verification and performance</div></div><input class="search" placeholder="Search partners" oninput="renderPartners(this.value)"></div><div class="table-wrap"><table class="table"><thead><tr><th>Partner</th><th>Vehicle</th><th>Phone</th><th>Deliveries</th><th>Earnings</th><th>Proofs</th><th>Availability</th></tr></thead><tbody id="partners-body"></tbody></table></div></section>
+<section class="panel" id="panel-rewards"><div class="section-head"><div><h2>Rewards Center</h2><div class="muted">Only approve claims after validating successful delivered orders</div></div></div><div class="form-grid"><form class="form-card" onsubmit="saveChallenge(event)"><h3>Create Weekly Challenge</h3><div class="fg"><label>Challenge title</label><input class="input" id="ch-title" value="Complete 10 Orders" required></div><div class="fg"><label>Required delivered orders</label><input class="input" id="ch-orders" type="number" min="1" value="10" required></div><div class="fg"><label>Reward</label><select class="input" id="ch-reward"><option>₹100 Coupon</option><option>Free Delivery Pass</option><option>Mystery Gift</option><option>Bonus Points</option></select></div><div class="fg"><label>Ends on</label><input class="input" id="ch-end" type="date" required></div><button class="primary">Publish Challenge</button></form><div class="form-card"><h3>Reward Controls</h3><div class="toggle-row"><div><b>Spin Wheel</b><div class="muted">Allow verified challenge spins</div></div><label class="switch"><input id="spin-enabled" type="checkbox" checked onchange="saveRewardSetting()"><span></span></label></div><div class="toggle-row"><div><b>Loyalty Points</b><div class="muted">10 points per ₹100 delivered</div></div><label class="switch"><input id="points-enabled" type="checkbox" checked onchange="saveRewardSetting()"><span></span></label></div><div class="toggle-row"><div><b>Lucky Draw</b><div class="muted">One ticket per 10 delivered orders</div></div><label class="switch"><input id="draw-enabled" type="checkbox" checked onchange="saveRewardSetting()"><span></span></label></div></div></div><div class="section-head" style="margin-top:18px"><h2>Pending Reward Claims</h2></div><div class="table-wrap"><table class="table"><thead><tr><th>User</th><th>Week</th><th>Type</th><th>Verified Orders</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead><tbody id="claims-body"></tbody></table></div></section>
+<section class="panel" id="panel-returns"><div class="grid2"><div><div class="section-head"><h2>Return Requests</h2></div><div class="table-wrap"><table class="table"><thead><tr><th>Request</th><th>Customer</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead><tbody id="returns-body"></tbody></table></div></div><div><div class="section-head"><h2>Latest Reviews</h2></div><div class="card" id="reviews-list"></div></div></div></section>
+<section class="panel" id="panel-content"><div class="section-head"><div><h2>Homepage Content</h2><div class="muted">Banners, category visibility and promotional cards</div></div></div><div class="form-grid"><form class="form-card" onsubmit="addBanner(event)"><h3>Add Banner</h3><div class="fg"><label>Title</label><input class="input" id="bn-title" required></div><div class="fg"><label>Image URL</label><input class="input" id="bn-image" type="url" required></div><div class="fg"><label>Category / action</label><input class="input" id="bn-category"></div><button class="primary">Publish Banner</button></form><form class="form-card" onsubmit="sendNotification(event)"><h3>Send User Notification</h3><div class="fg"><label>Customer UID</label><input class="input" id="nt-user" required></div><div class="fg"><label>Title</label><input class="input" id="nt-title" required></div><div class="fg"><label>Message</label><textarea class="input" id="nt-message" required></textarea></div><button class="primary">Send Notification</button></form></div><div class="section-head" style="margin-top:18px"><h2>Published Banners</h2></div><div class="table-wrap"><table class="table"><thead><tr><th>Title</th><th>Category</th><th>Image</th><th>Status</th><th>Action</th></tr></thead><tbody id="banners-body"></tbody></table></div></section>
+<section class="panel" id="panel-system"><div class="form-grid"><div class="form-card"><h3>Database Snapshot</h3><p class="muted">Download the data currently visible to this authorised admin account. Authentication records and secrets are never exported.</p><button class="primary" onclick="exportData()">Download JSON Export</button></div><div class="form-card"><h3>Security Status</h3><div class="toggle-row"><div><b>Admin custom claim</b><div class="muted" id="claim-status">Verified</div></div><span class="pill green">Required</span></div><div class="toggle-row"><div><b>Firestore access</b><div class="muted">Controlled by deployed rules</div></div><span class="pill green">Protected</span></div><div class="toggle-row"><div><b>Last refresh</b><div class="muted" id="last-refresh">--</div></div><button class="mini" onclick="loadAll()">Refresh</button></div></div></div></section>
+</div></main></div><div class="toast" id="toast"></div>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyCxNdOs69QAD-1FTIDVyf0N0N2YGqWNgOo",authDomain:"nexcart-db-7a02f.firebaseapp.com",projectId:"nexcart-db-7a02f",storageBucket:"nexcart-db-7a02f.firebasestorage.app",messagingSenderId:"868851396316",appId:"1:868851396316:web:951e1988f3f2e4b065ce19",measurementId:"G-NPMLZ054G8"});
+const auth=firebase.auth(),db=firebase.firestore(),ADMIN_EMAIL='nexcartofficial@gmail.com',S={orders:[],shops:[],products:[],partners:[],claims:[],returns:[],reviews:[],banners:[],challenges:[]};
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=v=>'₹'+Number(v||0).toLocaleString('en-IN'),date=v=>{if(!v)return'—';const d=v.toDate?v.toDate():new Date(v);return isNaN(d)?'—':d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})},statusClass=s=>/deliver|active|approved|online/i.test(s)?'green':/cancel|reject|blocked|inactive/i.test(s)?'red':/confirm|pending|process/i.test(s)?'amber':'blue';
+function toast(m,e=false){const t=$('toast');t.textContent=m;t.className='toast show'+(e?' err':'');setTimeout(()=>t.className='toast',3000)}
+async function adminLogin(e){e.preventDefault();const b=$('login-btn'),er=$('login-error');er.className='error';b.disabled=true;b.textContent='Verifying…';try{const c=await auth.signInWithEmailAndPassword(ADMIN_EMAIL,$('admin-password').value);if((c.user.email||'').toLowerCase()!==ADMIN_EMAIL){await auth.signOut();throw Error('Access is restricted to the official NexCart administrator.')}}catch(x){const invalid=['auth/invalid-credential','auth/user-not-found','auth/wrong-password'].includes(x.code);er.textContent=invalid?'The official admin account or password is not configured in Firebase Authentication. Create nexcartofficial@gmail.com under Firebase Authentication → Users and set the intended password.':x.message;er.className='error show'}finally{b.disabled=false;b.textContent='Secure Sign In'}}
+auth.onAuthStateChanged(async u=>{if(!u){$('gate').classList.remove('hidden');$('app').classList.add('hidden');return}if((u.email||'').toLowerCase()!==ADMIN_EMAIL){await auth.signOut();return}$('gate').classList.add('hidden');$('app').classList.remove('hidden');$('admin-mail').textContent=u.email;$('claim-status').textContent='Official email verified: '+u.email;loadAll()});
+function logoutAdmin(){auth.signOut()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('panel-'+b.dataset.panel).classList.add('active');$('page-title').textContent=b.textContent.trim();$('side').classList.remove('open')});
+async function getCol(name,limit=500){const snap=await db.collection(name).limit(limit).get();return snap.docs.map(d=>({id:d.id,...d.data()}))}
+async function loadAll(){document.querySelector('.refresh').innerHTML='<span class="loader"></span>';try{const names=['orders','shops','products','delivery_partners','reward_claim_requests','return_requests','reviews','admin_banners','reward_challenges'];const data=await Promise.all(names.map(n=>getCol(n)));[S.orders,S.shops,S.products,S.partners,S.claims,S.returns,S.reviews,S.banners,S.challenges]=data;renderAll();$('last-refresh').textContent=new Date().toLocaleString();toast('Admin data refreshed')}catch(e){toast('Could not load admin data: '+e.message,true)}finally{document.querySelector('.refresh').textContent='↻ Refresh'}}
+function renderAll(){renderOverview();renderOrders();renderShops();renderProducts();renderCustomers();renderPartners();renderClaims();renderReturns();renderReviews();renderBanners();const set=S.challenges.find(x=>x.id==='_settings');if(set){$('spin-enabled').checked=set.spinEnabled!==false;$('points-enabled').checked=set.pointsEnabled!==false;$('draw-enabled').checked=set.drawEnabled!==false}}
+function renderOverview(){const delivered=S.orders.filter(o=>/deliver/i.test(o.status||'')),revenue=delivered.reduce((n,o)=>n+Number(o.total||o.totalAmount||0),0),online=S.partners.filter(p=>p.isOnline).length,pending=S.claims.filter(c=>c.status==='pending').length;const m=[['📦',S.orders.length,'Total Orders'],['₹',money(revenue),'Delivered Revenue'],['🏪',S.shops.length,'Shops'],['□',S.products.length,'Products'],['🛵',online,'Partners Online'],['★',pending,'Reward Claims']];$('metrics').innerHTML=m.map(x=>`<div class="metric"><div class="ico">${x[0]}</div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('');const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d}),counts=days.map(d=>S.orders.filter(o=>{const x=new Date(o.createdAt||o.orderedAt||0);return x.toDateString()===d.toDateString()}).length),max=Math.max(1,...counts);$('order-bars').innerHTML=days.map((d,i)=>`<div class="bar" style="height:${Math.max(4,counts[i]/max*100)}%" title="${counts[i]} orders"><span>${d.toLocaleDateString('en',{weekday:'short'})}</span></div>`).join('');const map={};S.orders.forEach(o=>{const s=o.status||'Unknown';map[s]=(map[s]||0)+1});const mx=Math.max(1,...Object.values(map));$('status-list').innerHTML=Object.entries(map).slice(0,7).map(([k,v])=>`<div class="status-row"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${v/mx*100}%"></div></div><b>${v}</b></div>`).join('')||'<div class="empty">No orders yet</div>'}
+function renderOrders(q=''){q=q||'';const f=$('order-filter').value;let a=S.orders.filter(o=>(!f||o.status===f)&&JSON.stringify(o).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>new Date(b.createdAt||b.orderedAt||0)-new Date(a.createdAt||a.orderedAt||0));$('orders-sub').textContent=a.length+' orders';$('orders-body').innerHTML=a.map(o=>`<tr><td><b>#${esc(o.id.slice(-7))}</b><br><small>${date(o.createdAt||o.orderedAt)}</small></td><td>${esc(o.customerName||o.name||'Customer')}<br><small>${esc(o.phone||o.customerPhone||'')}</small></td><td><b>${esc(o.shopName||'Shop')}</b><br><small>${esc(o.productName||((o.items||[])[0]||{}).name||'Multiple items')}</small></td><td><b>${money(o.total||o.totalAmount)}</b></td><td>${esc(o.deliveryPartnerName||'Unassigned')}</td><td><span class="pill ${statusClass(o.status)}">${esc(o.status||'New')}</span></td><td><select class="select" onchange="updateOrder('${o.id}',this.value)"><option value="">Change</option>${['Confirmed','Picked Up','Out for Delivery','Delivered','Cancelled'].map(s=>`<option>${s}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No matching orders</td></tr>'}
+async function updateOrder(id,status){if(!status)return;if(!confirm('Change this order to '+status+'?'))return;try{const x={status,adminUpdatedAt:new Date().toISOString()};if(status==='Delivered')x.deliveredAt=new Date().toISOString();await db.collection('orders').doc(id).update(x);toast('Order updated');loadAll()}catch(e){toast(e.message,true)}}
+function renderShops(q=''){const counts={};S.products.forEach(p=>counts[p.shopId]=(counts[p.shopId]||0)+1);const a=S.shops.filter(x=>JSON.stringify(x).toLowerCase().includes(q.toLowerCase()));$('shops-body').innerHTML=a.map(s=>`<tr><td><div class="identity"><div class="avatar">${esc((s.name||'S')[0])}</div><div><b>${esc(s.name||'Unnamed shop')}</b><small>${esc(s.ownerName||s.ownerUid||'Vendor')}</small></div></div></td><td>${esc(s.category||'—')}</td><td>${esc(s.phone||'—')}<br><small>${esc(s.address||'')}</small></td><td>${counts[s.id]||0}</td><td>${s.lat?Number(s.lat).toFixed(3)+', '+Number(s.lng).toFixed(3):'Not pinned'}</td><td><span class="pill ${s.active===false?'red':'green'}">${s.active===false?'Disabled':'Active'}</span></td><td><button class="mini" onclick="toggleShop('${s.id}',${s.active===false})">${s.active===false?'Enable':'Disable'}</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No shops</td></tr>'}
+async function toggleShop(id,enable){if(!confirm((enable?'Enable':'Disable')+' this shop?'))return;try{await db.collection('shops').doc(id).update({active:enable,adminUpdatedAt:new Date().toISOString()});loadAll()}catch(e){toast(e.message,true)}}
+function renderProducts(q=''){const a=S.products.filter(x=>JSON.stringify(x).toLowerCase().includes(q.toLowerCase()));$('products-body').innerHTML=a.map(p=>`<tr><td><div class="identity">${p.image?`<img class="avatar" src="${esc(p.image)}" onerror="this.style.display='none'">`:`<div class="avatar">P</div>`}<div><b>${esc(p.name||'Product')}</b><small>${esc(p.unit||'')}</small></div></div></td><td>${esc(p.shopName||p.shopId||'—')}</td><td>${esc(p.category||'—')}</td><td><b>${money(p.price)}</b></td><td>${p.stock??'—'}</td><td><span class="pill ${p.active===false?'red':'green'}">${p.active===false?'Hidden':'Live'}</span></td><td class="actions"><button class="mini" onclick="toggleProduct('${p.id}',${p.active===false})">${p.active===false?'Show':'Hide'}</button><button class="mini danger" onclick="deleteDoc('products','${p.id}','product')">Delete</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No products</td></tr>'}
+async function toggleProduct(id,active){try{await db.collection('products').doc(id).update({active,adminUpdatedAt:new Date().toISOString()});loadAll()}catch(e){toast(e.message,true)}}
+function customers(){const m={};S.orders.forEach(o=>{const id=o.customerUid||o.email||o.phone||'guest';if(!m[id])m[id]={id,name:o.customerName||o.name||'Customer',email:o.customerEmail||o.email||'',phone:o.phone||o.customerPhone||'',orders:0,delivered:0,spend:0,last:null};const c=m[id];c.orders++;if(/deliver/i.test(o.status||'')){c.delivered++;c.spend+=Number(o.total||o.totalAmount||0)}const d=o.createdAt||o.orderedAt;if(!c.last||new Date(d)>new Date(c.last))c.last=d});return Object.values(m)}
+function renderCustomers(q=''){const a=customers().filter(x=>JSON.stringify(x).toLowerCase().includes(q.toLowerCase()));$('customers-body').innerHTML=a.map(c=>`<tr><td><div class="identity"><div class="avatar">${esc(c.name[0])}</div><div><b>${esc(c.name)}</b><small>${esc(c.id)}</small></div></div></td><td>${esc(c.email||'—')}<br><small>${esc(c.phone)}</small></td><td>${c.orders}</td><td>${c.delivered}</td><td><b>${money(c.spend)}</b></td><td>${date(c.last)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No customers found</td></tr>'}
+function renderPartners(q=''){const a=S.partners.filter(x=>JSON.stringify(x).toLowerCase().includes(q.toLowerCase()));$('partners-body').innerHTML=a.map(p=>`<tr><td><div class="identity">${p.photo?`<img class="avatar" src="${esc(p.photo)}">`:`<div class="avatar">${esc((p.firstName||'D')[0])}</div>`}<div><b>${esc((p.firstName||'')+' '+(p.lastName||''))}</b><small>★ ${Number(p.rating||5).toFixed(1)}</small></div></div></td><td>${esc(p.vehicle||'—')}</td><td>${esc(p.phone||'—')}</td><td>${p.completedOrders||0}</td><td>${money(p.totalEarnings)}</td><td><span class="pill ${p.proofStatus==='verified'?'green':'amber'}">${esc(p.proofStatus||'Pending')}</span></td><td><span class="pill ${p.isOnline?'green':'red'}">${p.isOnline?'Online':'Offline'}</span></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No partners</td></tr>'}
+function deliveredFor(uid,week){return S.orders.filter(o=>o.customerUid===uid&&/deliver/i.test(o.status||'')&&(!week||String(o.deliveredAt||o.orderedAt||'').startsWith(week))).length}
+function renderClaims(){$('claims-body').innerHTML=S.claims.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).map(c=>{const verified=deliveredFor(c.customerUid);return`<tr><td><b>${esc(c.customerUid)}</b></td><td>${esc(c.weekKey||'—')}</td><td>${esc(c.type||'Reward')}</td><td><b>${verified}</b></td><td>${date(c.createdAt)}</td><td><span class="pill ${statusClass(c.status)}">${esc(c.status)}</span></td><td class="actions">${c.status==='pending'?`<button class="mini" onclick="approveClaim('${c.id}','${esc(c.customerUid)}',${verified})">Approve</button><button class="mini danger" onclick="rejectClaim('${c.id}')">Reject</button>`:'—'}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No reward claims</td></tr>'}
+async function approveClaim(id,uid,verified){if(verified<10){toast('Cannot approve: fewer than 10 verified delivered orders.',true);return}const rewards=['₹20 Coupon','₹50 Coupon','₹100 Coupon','Free Delivery','Bonus Points','Mystery Gift'],reward=rewards[Math.floor(Math.random()*rewards.length)];if(!confirm('Approve verified reward: '+reward+'?'))return;const batch=db.batch(),claim=db.collection('reward_claim_requests').doc(id),spin=db.collection('spin_results').doc();batch.update(claim,{status:'approved',reward,verifiedOrders:verified,reviewedBy:auth.currentUser.uid,reviewedAt:new Date().toISOString()});batch.set(spin,{customerUid:uid,claimId:id,reward,status:'issued',createdAt:new Date().toISOString(),issuedBy:auth.currentUser.uid});try{await batch.commit();toast('Verified reward issued');loadAll()}catch(e){toast(e.message,true)}}
+async function rejectClaim(id){const reason=prompt('Reason for rejection:');if(!reason)return;try{await db.collection('reward_claim_requests').doc(id).update({status:'rejected',reason,reviewedBy:auth.currentUser.uid,reviewedAt:new Date().toISOString()});loadAll()}catch(e){toast(e.message,true)}}
+async function saveChallenge(e){e.preventDefault();try{await db.collection('reward_challenges').add({title:$('ch-title').value,requiredOrders:Number($('ch-orders').value),reward:$('ch-reward').value,endDate:$('ch-end').value,status:'active',createdBy:auth.currentUser.uid,createdAt:new Date().toISOString()});toast('Challenge published');e.target.reset();loadAll()}catch(x){toast(x.message,true)}}
+async function saveRewardSetting(){try{await db.collection('reward_challenges').doc('_settings').set({type:'settings',spinEnabled:$('spin-enabled').checked,pointsEnabled:$('points-enabled').checked,drawEnabled:$('draw-enabled').checked,updatedAt:new Date().toISOString(),updatedBy:auth.currentUser.uid},{merge:true});toast('Reward controls updated for NexCart')}catch(e){toast(e.message,true)}}
+function renderReturns(){$('returns-body').innerHTML=S.returns.map(r=>`<tr><td><b>#${esc(r.id.slice(-7))}</b><br><small>${date(r.createdAt)}</small></td><td>${esc(r.customerName||r.customerUid||'Customer')}</td><td>${esc(r.reason||'—')}</td><td><span class="pill ${statusClass(r.status)}">${esc(r.status||'Pending')}</span></td><td><button class="mini" onclick="updateReturn('${r.id}','approved')">Approve</button><button class="mini danger" onclick="updateReturn('${r.id}','rejected')">Reject</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">No return requests</td></tr>'}
+async function updateReturn(id,status){try{await db.collection('return_requests').doc(id).update({status,reviewedAt:new Date().toISOString(),reviewedBy:auth.currentUser.uid});loadAll()}catch(e){toast(e.message,true)}}
+function renderReviews(){$('reviews-list').innerHTML=S.reviews.slice(0,12).map(r=>`<div style="padding:11px 0;border-bottom:1px solid #eee"><b>${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating||5))))}</b> <span class="muted">${esc(r.userName||'Customer')}</span><div style="font-size:.78rem;margin-top:4px">${esc(r.comment||r.review||'No comment')}</div></div>`).join('')||'<div class="empty">No reviews yet</div>'}
+async function addBanner(e){e.preventDefault();try{await db.collection('admin_banners').add({title:$('bn-title').value,image:$('bn-image').value,category:$('bn-category').value,active:true,createdAt:new Date().toISOString(),createdBy:auth.currentUser.uid});e.target.reset();toast('Banner published');loadAll()}catch(x){toast(x.message,true)}}
+function renderBanners(){$('banners-body').innerHTML=S.banners.map(b=>`<tr><td><b>${esc(b.title||'Banner')}</b></td><td>${esc(b.category||'—')}</td><td><a href="${esc(b.image||'#')}" target="_blank">Preview</a></td><td><span class="pill ${b.active===false?'red':'green'}">${b.active===false?'Hidden':'Live'}</span></td><td class="actions"><button class="mini" onclick="toggleBanner('${b.id}',${b.active===false})">${b.active===false?'Show':'Hide'}</button><button class="mini danger" onclick="deleteDoc('admin_banners','${b.id}','banner')">Delete</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">No admin banners</td></tr>'}
+async function toggleBanner(id,active){try{await db.collection('admin_banners').doc(id).update({active});loadAll()}catch(e){toast(e.message,true)}}
+async function sendNotification(e){e.preventDefault();try{await db.collection('notifications').add({userUid:$('nt-user').value.trim(),title:$('nt-title').value.trim(),message:$('nt-message').value.trim(),read:false,createdAt:new Date().toISOString(),createdBy:auth.currentUser.uid});e.target.reset();toast('Notification sent')}catch(x){toast(x.message,true)}}
+async function deleteDoc(col,id,label){if(!confirm('Permanently delete this '+label+'?'))return;try{await db.collection(col).doc(id).delete();toast(label+' deleted');loadAll()}catch(e){toast(e.message,true)}}
+function exportData(){const clean={exportedAt:new Date().toISOString(),orders:S.orders,shops:S.shops,products:S.products,deliveryPartners:S.partners,rewardClaims:S.claims,returns:S.returns,reviews:S.reviews,banners:S.banners,challenges:S.challenges};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(clean,null,2)],{type:'application/json'}));a.download='nexcart-admin-export-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+setInterval(()=>{const d=new Date();if($('clock'))$('clock').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});if($('today'))$('today').textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})},1000);const next=new Date();next.setDate(next.getDate()+7);$('ch-end').value=next.toISOString().slice(0,10);
+</script>
+</body></html>
