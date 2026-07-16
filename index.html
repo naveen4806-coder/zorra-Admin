@@ -647,7 +647,7 @@ async function loadAll(){
     const names=['orders','shops','products','users','delivery_partners','reward_claim_requests','return_requests','reviews','admin_banners','reward_challenges'];
     const data=await Promise.all(names.map(name=>getCol(name)));
     [S.orders,S.shops,S.products,S.users,S.partners,S.claims,S.returns,S.reviews,S.banners,S.challenges]=data;
-    renderAll();$('last-refresh').textContent=new Date().toLocaleString('en-IN');toast('Admin data refreshed');
+    renderAll();renderRewardsLeaderboard();renderNotificationRecipients();$('last-refresh').textContent=new Date().toLocaleString('en-IN');toast('Admin data refreshed');
   }catch(error){toast('Could not load admin data: '+error.message,true);}
   finally{if(refresh){refresh.disabled=false;refresh.textContent='Refresh';}}
 }
@@ -687,7 +687,39 @@ function deliveredFor(uid,week){
 function renderClaims(){$('claims-body').innerHTML=S.claims.sort((a,b)=>(adminDateValue(b.createdAt)||0)-(adminDateValue(a.createdAt)||0)).map(claim=>{const verified=deliveredFor(claim.customerUid,claim.weekKey);return`<tr><td><b>${esc(claim.customerUid)}</b></td><td>${esc(claim.weekKey||'—')}</td><td>${esc(claim.type||'Reward')}</td><td><b>${verified}</b></td><td>${date(claim.createdAt)}</td><td><span class="pill ${statusClass(claim.status)}">${esc(claim.status)}</span></td><td class="actions">${claim.status==='pending'?`<button class="mini" onclick="approveClaim('${claim.id}','${esc(claim.customerUid)}',${verified})">Approve</button><button class="mini danger" onclick="rejectClaim('${claim.id}')">Reject</button>`:'—'}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No reward claims</td></tr>'}
 function renderReturns(){$('returns-body').innerHTML=S.returns.map(request=>`<tr><td><b>#${esc(request.id.slice(-7))}</b><br><small>${date(request.createdAt)}</small></td><td>${esc(request.customerName||request.customerUid||'Customer')}</td><td>${esc(request.reason||'—')}</td><td><span class="pill ${statusClass(request.status)}">${esc(request.status||'Pending')}</span></td><td>${(request.status||'pending')==='pending'?`<button class="mini" onclick="updateReturn('${request.id}','approved')">Approve</button><button class="mini danger" onclick="updateReturn('${request.id}','rejected')">Reject</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No return requests</td></tr>'}
 async function sendNotification(event){event.preventDefault();const userUid=$('nt-user').value.trim(),title=$('nt-title').value.trim(),message=$('nt-message').value.trim();if(!userUid||!title||!message){toast('Customer UID, title and message are required.',true);return;}try{await db.collection('notifications').add({userUid,title,message,body:message,type:'info',active:true,read:false,createdAt:new Date().toISOString(),createdBy:auth.currentUser.uid});event.target.reset();toast('Notification sent');}catch(error){toast(error.message,true);}}
+function rewardWeekKey(){const now=new Date(),day=(now.getDay()+6)%7,monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(now.getDate()-day);return monday.toISOString().slice(0,10);}
+function rewardLeaders(){
+  const week=rewardWeekKey(),people={};
+  (S.users||[]).forEach(user=>{people[user.id]={id:user.id,name:user.name||'Customer',email:user.email||'',phone:user.phoneNumber||user.phone||'',points:Number(user.rewardPoints||0),weekly:0,delivered:0,spend:0};});
+  S.orders.forEach(order=>{const uid=order.customerUid;if(!uid)return;if(!people[uid])people[uid]={id:uid,name:order.customerName||order.name||'Customer',email:order.customerEmail||order.email||'',phone:order.customerPhone||order.phone||'',points:0,weekly:0,delivered:0,spend:0};if(order.status==='Delivered'){people[uid].delivered++;people[uid].spend+=Number(order.total||order.totalAmount||0);people[uid].weekly=deliveredFor(uid,week);}});
+  return Object.values(people).filter(person=>person.delivered||person.points).sort((a,b)=>b.weekly-a.weekly||b.delivered-a.delivered||b.points-a.points||b.spend-a.spend);
+}
+function ensureRewardsLeaderboard(){
+  if($('reward-leaderboard-body'))return;
+  const anchor=document.querySelector('#panel-rewards .section-head[style]'),section=document.createElement('div');
+  section.innerHTML='<div class="section-head" style="margin-top:18px"><div><h2>Top Reward Customers</h2><div class="muted">Ranked by this week\'s verified deliveries, then lifetime deliveries</div></div><span class="pill amber" id="reward-week-label"></span></div><div class="table-wrap"><table class="table"><thead><tr><th>Rank</th><th>Customer</th><th>This Week</th><th>Lifetime Orders</th><th>Reward Points</th><th>Total Spend</th></tr></thead><tbody id="reward-leaderboard-body"></tbody></table></div>';
+  anchor.parentNode.insertBefore(section,anchor);
+}
+function renderRewardsLeaderboard(){
+  ensureRewardsLeaderboard();const leaders=rewardLeaders();$('reward-week-label').textContent='Week of '+date(rewardWeekKey());
+  $('reward-leaderboard-body').innerHTML=leaders.slice(0,50).map((person,index)=>`<tr><td><span class="pill ${index===0?'amber':index<3?'blue':''}">#${index+1}</span></td><td><div class="identity"><div class="avatar">${esc((person.name||'C')[0])}</div><div><b>${esc(person.name)}</b><small>${esc(person.email||person.phone||person.id)}</small></div></div></td><td><b>${person.weekly}</b></td><td>${person.delivered}</td><td><b>${person.points}</b></td><td>${money(person.spend)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No customers have completed a delivered order yet.</td></tr>';
+}
+function renderNotificationRecipients(){
+  const input=$('nt-user');if(!input)return;input.setAttribute('list','notification-customer-list');input.setAttribute('autocomplete','off');input.placeholder='Search or select a customer';
+  const label=input.closest('.fg').querySelector('label');if(label)label.textContent='Customer';
+  let list=$('notification-customer-list');if(!list){list=document.createElement('datalist');list.id='notification-customer-list';input.after(list);}
+  list.innerHTML=customers().filter(customer=>customer.id&&customer.id!=='guest').map(customer=>`<option value="${esc(customer.id)}">${esc(customer.name)} - ${esc(customer.email||customer.phone||'No contact')}</option>`).join('');
+}
+function rewardCustomer(uid){return customers().find(customer=>customer.id===uid)||{id:uid,name:'Customer'};}
+function renderClaims(){$('claims-body').innerHTML=S.claims.sort((a,b)=>(adminDateValue(b.createdAt)||0)-(adminDateValue(a.createdAt)||0)).map(claim=>{const verified=deliveredFor(claim.customerUid,claim.weekKey),customer=rewardCustomer(claim.customerUid);return`<tr><td><b>${esc(customer.name)}</b><br><small>${esc(customer.email||customer.phone||claim.customerUid)}</small></td><td>${esc(claim.weekKey||'—')}</td><td>${esc(claim.type||'Reward')}</td><td><b>${verified}</b></td><td>${date(claim.createdAt)}</td><td><span class="pill ${statusClass(claim.status)}">${esc(claim.status)}</span></td><td class="actions">${claim.status==='pending'?`<button class="mini" onclick="approveClaim('${claim.id}','${esc(claim.customerUid)}',${verified})">Approve</button><button class="mini danger" onclick="rejectClaim('${claim.id}')">Reject</button>`:'—'}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No reward claims</td></tr>'}
+async function sendNotification(event){
+  event.preventDefault();const userUid=$('nt-user').value.trim(),title=$('nt-title').value.trim(),message=$('nt-message').value.trim(),recipient=customers().find(customer=>customer.id===userUid);
+  if(!recipient){toast('Select a customer from the customer list. A name or phone number alone cannot receive a notification.',true);return;}
+  if(!title||!message){toast('Title and message are required.',true);return;}
+  try{const ref=await db.collection('notifications').add({userUid,title,message,body:message,type:'info',active:true,read:false,createdAt:new Date().toISOString(),createdBy:auth.currentUser.uid,recipientName:recipient.name||'Customer'});const saved=await ref.get();if(!saved.exists||saved.data().userUid!==userUid)throw Error('Notification delivery verification failed.');event.target.reset();renderNotificationRecipients();toast('Notification sent to '+(recipient.name||'customer'));}catch(error){toast('Notification failed: '+error.message,true);}
+}
 setInterval(()=>{const d=new Date();if($('clock'))$('clock').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});if($('today'))$('today').textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})},1000);const next=new Date();next.setDate(next.getDate()+7);$('ch-end').value=next.toISOString().slice(0,10);
 </script>
 <script src="nexcart-notifications.js"></script>
 </body></html>
+
