@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>NexCart Admin Command Center</title>
+<title>Zorra Admin Command Center</title><link rel="icon" type="image/jpeg" href="zorra-mark.jpeg">
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -16,8 +16,8 @@ font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
 color:#16171a;
 background:#f5f6f8}
 :root{
---r:#e53935;
---rd:#b71c1c;
+--r:#F33520;
+--rd:#C92B1A;
 --ink:#121212;
 --muted:#747985;
 --line:#e5e7eb;
@@ -38,7 +38,7 @@ min-height:100vh;
 display:grid;
 place-items:center;
 padding:22px;
-background:radial-gradient(circle at 80% 15%,rgba(229,57,53,.4),transparent 28%),linear-gradient(145deg,#050506,#1b1b1e 56%,#350408)}
+background:radial-gradient(circle at 80% 15%,rgba(243,53,32,.4),transparent 28%),linear-gradient(145deg,#050506,#1b1b1e 56%,#350408)}
 .login{
 width:min(440px,100%);
 padding:30px;
@@ -80,7 +80,7 @@ background:#fff;
 outline:none}
 .input:focus{
 border-color:#ef8986;
-box-shadow:0 0 0 4px rgba(229,57,53,.08)}
+box-shadow:0 0 0 4px rgba(243,53,32,.08)}
 textarea.input{
 height:86px;
 padding-top:11px;
@@ -102,7 +102,7 @@ margin:12px 0;
 padding:10px;
 border-radius:10px;
 background:#fff0f0;
-color:#b71c1c;
+color:#C92B1A;
 font-size:.78rem}
 .error.show{
 display:block}
@@ -148,7 +148,7 @@ font-size:.82rem}
 background:#1c1c20;
 color:#fff}
 .nav button.active{
-background:linear-gradient(135deg,#e53935,#b71c1c);
+background:linear-gradient(135deg,#F33520,#C92B1A);
 color:#fff}
 .nav i{
 width:22px;
@@ -243,7 +243,7 @@ position:relative;
 overflow:hidden;
 padding:24px;
 border-radius:22px;
-background:radial-gradient(circle at 90% 0,rgba(229,57,53,.48),transparent 32%),linear-gradient(135deg,#101012,#29292e);
+background:radial-gradient(circle at 90% 0,rgba(243,53,32,.48),transparent 32%),linear-gradient(135deg,#101012,#29292e);
 color:#fff;
 box-shadow:var(--shadow)}
 .hero h2{
@@ -316,7 +316,7 @@ padding-top:20px}
 flex:1;
 min-height:4px;
 border-radius:7px 7px 2px 2px;
-background:linear-gradient(180deg,#ef5350,#b71c1c);
+background:linear-gradient(180deg,#ef5350,#C92B1A);
 position:relative}
 .bar span{
 position:absolute;
@@ -400,7 +400,7 @@ background:#e8f8f1;
 color:#087a49}
 .pill.red{
 background:#fff0f0;
-color:#b71c1c}
+color:#C92B1A}
 .pill.amber{
 background:#fff6df;
 color:#9b6100}
@@ -421,7 +421,7 @@ font-weight:800}
 border-color:#ef9b98;
 color:#c62828}
 .mini.danger{
-color:#b71c1c}
+color:#C92B1A}
 .empty{
 padding:40px;
 text-align:center;
@@ -508,7 +508,7 @@ font-weight:750}
 transform:none;
 opacity:1}
 .toast.err{
-background:#b71c1c}
+background:#C92B1A}
 .loader{
 width:20px;
 height:20px;
@@ -565,14 +565,14 @@ display:none}
 }
 
 </style>
-<link rel="stylesheet" href="nexcart-notifications.css">
-</head>
+
+<style id="zorra-launch-theme">:root{--r:#F33520!important;--rd:#C92B1A!important;--ink:#071A3D!important}.brand{display:flex!important;align-items:center!important;gap:10px!important}.zorra-mark{width:45px;height:45px;flex:0 0 45px;border-radius:12px;background:url("zorra-mark.jpeg") center/cover no-repeat}.side{background:#071A3D!important}.side .brand,.side .brand b{color:#fff!important}.side .nav button{color:rgba(255,255,255,.76)!important}.side .nav button.active,.side .nav button:hover{background:rgba(243,53,32,.18)!important;color:#fff!important}.primary{background:linear-gradient(135deg,#F33520,#C92B1A)!important}.hero{background:linear-gradient(135deg,#071A3D,#102E63)!important}</style></head>
 <body>
-<section class="gate" id="gate"><form class="login" onsubmit="adminLogin(event)"><div class="brand"><b>NEX</b>CART</div><h1>Admin Command Center</h1><p>Private access for the official NexCart administrator account.</p><div class="error" id="login-error"></div><div class="fg"><label>Authorised administrator</label><input class="input" id="admin-email" type="email" value="nexcartofficial@gmail.com" autocomplete="username" readonly required></div><div class="fg"><label>Password</label><input class="input" id="admin-password" type="password" autocomplete="current-password" placeholder="Enter administrator password" required></div><button class="primary" id="login-btn">Secure Sign In</button></form></section>
+<section class="gate" id="gate"><form class="login" onsubmit="adminLogin(event)"><div class="brand"><span class="zorra-mark"></span><b>ZORRA</b></div><h1>Admin Command Center</h1><p>Private access for the official Zorra administrator account.</p><div class="error" id="login-error"></div><div class="fg"><label>Authorised administrator</label><input class="input" id="admin-email" type="email" value="nexcartofficial@gmail.com" autocomplete="username" readonly required></div><div class="fg"><label>Password</label><input class="input" id="admin-password" type="password" autocomplete="current-password" placeholder="Enter administrator password" required></div><button class="primary" id="login-btn">Secure Sign In</button></form></section>
 <div class="app hidden" id="app">
-<aside class="side" id="side"><div class="brand"><b>NEX</b>CART<small>ADMIN CONTROL</small></div><nav class="nav" id="nav"><button class="active" data-panel="overview"><i>⌂</i>Overview</button><button data-panel="orders"><i>▣</i>Orders</button><button data-panel="shops"><i>▦</i>Shops & Vendors</button><button data-panel="products"><i>□</i>Products</button><button data-panel="customers"><i>♙</i>Customers</button><button data-panel="partners"><i>◉</i>Delivery Partners</button><button data-panel="rewards"><i>★</i>Rewards Center</button><button data-panel="returns"><i>↩</i>Returns & Reviews</button><button data-panel="content"><i>◇</i>Content Control</button><button data-panel="system"><i>⚙</i>System & Export</button></nav><div class="side-foot"><div class="admin-mail" id="admin-mail"></div><button class="logout" onclick="logoutAdmin()">Sign Out</button></div></aside>
+<aside class="side" id="side"><div class="brand"><span class="zorra-mark"></span><b>ZORRA</b><small>ADMIN CONTROL</small></div><nav class="nav" id="nav"><button class="active" data-panel="overview"><i>⌂</i>Overview</button><button data-panel="orders"><i>▣</i>Orders</button><button data-panel="shops"><i>▦</i>Shops & Vendors</button><button data-panel="products"><i>□</i>Products</button><button data-panel="customers"><i>♙</i>Customers</button><button data-panel="partners"><i>◉</i>Delivery Partners</button><button data-panel="rewards"><i>★</i>Rewards Center</button><button data-panel="returns"><i>↩</i>Returns & Reviews</button><button data-panel="content"><i>◇</i>Content Control</button><button data-panel="system"><i>⚙</i>System & Export</button></nav><div class="side-foot"><div class="admin-mail" id="admin-mail"></div><button class="logout" onclick="logoutAdmin()">Sign Out</button></div></aside>
 <main class="main"><header class="top"><button class="menu" aria-label="Open admin menu" onclick="document.getElementById('side').classList.toggle('open')">☰</button><div class="title" id="page-title">Overview</div><div class="top-meta"><div class="live"><span class="dot"></span>Live Firebase</div><button class="refresh" onclick="loadAll()">↻ Refresh</button></div></header><div class="content">
-<section class="panel active" id="panel-overview"><div class="hero"><h2>Everything at your fingertips.</h2><p>Live NexCart operations, commerce, delivery and rewards in one command center.</p><div class="hero-time"><b id="clock">--:--</b><small id="today">--</small></div></div><div class="metrics" id="metrics"></div><div class="grid2"><div class="card"><div class="card-head"><div><h3>Orders — last 7 days</h3><div class="muted">Based on order creation timestamps</div></div></div><div class="bars" id="order-bars"></div></div><div class="card"><div class="card-head"><div><h3>Order status</h3><div class="muted">Current distribution</div></div></div><div class="status-list" id="status-list"></div></div></div></section>
+<section class="panel active" id="panel-overview"><div class="hero"><h2>Everything at your fingertips.</h2><p>Live Zorra operations, commerce, delivery and rewards in one command center.</p><div class="hero-time"><b id="clock">--:--</b><small id="today">--</small></div></div><div class="metrics" id="metrics"></div><div class="grid2"><div class="card"><div class="card-head"><div><h3>Orders — last 7 days</h3><div class="muted">Based on order creation timestamps</div></div></div><div class="bars" id="order-bars"></div></div><div class="card"><div class="card-head"><div><h3>Order status</h3><div class="muted">Current distribution</div></div></div><div class="status-list" id="status-list"></div></div></div></section>
 <section class="panel" id="panel-orders"><div class="section-head"><div><h2>All Orders</h2><div class="muted" id="orders-sub"></div></div><div class="toolbar"><input class="search" placeholder="Search order, customer or shop" oninput="renderOrders(this.value)"><select class="select" id="order-filter" onchange="renderOrders()"><option value="">All statuses</option><option>Confirmed</option><option>Packed</option><option>Ready for Pickup</option><option>Picked Up</option><option>Out for Delivery</option><option>Delivered</option><option>Cancelled</option></select></div></div><div class="table-wrap"><table class="table"><thead><tr><th>Order</th><th>Customer</th><th>Shop / Product</th><th>Total</th><th>Partner</th><th>Status</th><th>Action</th></tr></thead><tbody id="orders-body"></tbody></table></div></section>
 <section class="panel" id="panel-shops"><div class="section-head"><div><h2>Shops & Vendors</h2><div class="muted">Catalog owners and storefront health</div></div><input class="search" placeholder="Search shops" oninput="renderShops(this.value)"></div><div class="table-wrap"><table class="table"><thead><tr><th>Shop</th><th>Category</th><th>Contact</th><th>Products</th><th>Location</th><th>Status</th><th>Action</th></tr></thead><tbody id="shops-body"></tbody></table></div></section>
 <section class="panel" id="panel-products"><div class="section-head"><div><h2>Product Catalogue</h2><div class="muted">All vendor-listed products</div></div><input class="search" placeholder="Search products" oninput="renderProducts(this.value)"></div><div class="table-wrap"><table class="table"><thead><tr><th>Product</th><th>Shop</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th></tr></thead><tbody id="products-body"></tbody></table></div></section>
@@ -603,7 +603,7 @@ document.querySelector('#panel-customers th:last-child').textContent='Last Activ
 document.querySelector('#panel-system .toggle-row b').textContent='Admin email identity';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=v=>'₹'+Number(v||0).toLocaleString('en-IN'),date=v=>{if(!v)return'—';const d=v.toDate?v.toDate():new Date(v);return isNaN(d)?'—':d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})},statusClass=s=>/deliver|active|approved|online/i.test(s)?'green':/cancel|reject|blocked|inactive/i.test(s)?'red':/confirm|pending|process/i.test(s)?'amber':'blue';
 function toast(m,e=false){const t=$('toast');t.textContent=m;t.className='toast show'+(e?' err':'');setTimeout(()=>t.className='toast',3000)}
-async function adminLogin(e){e.preventDefault();const b=$('login-btn'),er=$('login-error');er.className='error';b.disabled=true;b.textContent='Verifying…';try{const c=await auth.signInWithEmailAndPassword(ADMIN_EMAIL,$('admin-password').value);if((c.user.email||'').toLowerCase()!==ADMIN_EMAIL){await auth.signOut();throw Error('Access is restricted to the official NexCart administrator.')}}catch(x){const invalid=['auth/invalid-credential','auth/user-not-found','auth/wrong-password'].includes(x.code);er.textContent=invalid?'The official admin account or password is not configured in Firebase Authentication. Create nexcartofficial@gmail.com under Firebase Authentication → Users and set the intended password.':x.message;er.className='error show'}finally{b.disabled=false;b.textContent='Secure Sign In'}}
+async function adminLogin(e){e.preventDefault();const b=$('login-btn'),er=$('login-error');er.className='error';b.disabled=true;b.textContent='Verifying…';try{const c=await auth.signInWithEmailAndPassword(ADMIN_EMAIL,$('admin-password').value);if((c.user.email||'').toLowerCase()!==ADMIN_EMAIL){await auth.signOut();throw Error('Access is restricted to the official Zorra administrator.')}}catch(x){const invalid=['auth/invalid-credential','auth/user-not-found','auth/wrong-password'].includes(x.code);er.textContent=invalid?'The official admin account or password is not configured in Firebase Authentication. Create nexcartofficial@gmail.com under Firebase Authentication → Users and set the intended password.':x.message;er.className='error show'}finally{b.disabled=false;b.textContent='Secure Sign In'}}
 auth.onAuthStateChanged(async u=>{if(!u){$('gate').classList.remove('hidden');$('app').classList.add('hidden');return}if((u.email||'').toLowerCase()!==ADMIN_EMAIL){await auth.signOut();return}$('gate').classList.add('hidden');$('app').classList.remove('hidden');$('admin-mail').textContent=u.email;$('claim-status').textContent='Official email verified: '+u.email;loadAll()});
 function logoutAdmin(){auth.signOut()}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('panel-'+b.dataset.panel).classList.add('active');$('page-title').textContent=b.textContent.trim();$('side').classList.remove('open')});
@@ -625,7 +625,7 @@ function renderClaims(){$('claims-body').innerHTML=S.claims.sort((a,b)=>String(b
 async function approveClaim(id,uid,verified){if(verified<10){toast('Cannot approve: fewer than 10 verified delivered orders.',true);return}const rewards=['₹20 Coupon','₹50 Coupon','₹100 Coupon','Free Delivery','Bonus Points','Mystery Gift'],reward=rewards[Math.floor(Math.random()*rewards.length)];if(!confirm('Approve verified reward: '+reward+'?'))return;const batch=db.batch(),claim=db.collection('reward_claim_requests').doc(id),spin=db.collection('spin_results').doc();batch.update(claim,{status:'approved',reward,verifiedOrders:verified,reviewedBy:auth.currentUser.uid,reviewedAt:new Date().toISOString()});batch.set(spin,{customerUid:uid,claimId:id,reward,status:'issued',createdAt:new Date().toISOString(),issuedBy:auth.currentUser.uid});try{await batch.commit();toast('Verified reward issued');loadAll()}catch(e){toast(e.message,true)}}
 async function rejectClaim(id){const reason=prompt('Reason for rejection:');if(!reason)return;try{await db.collection('reward_claim_requests').doc(id).update({status:'rejected',reason,reviewedBy:auth.currentUser.uid,reviewedAt:new Date().toISOString()});loadAll()}catch(e){toast(e.message,true)}}
 async function saveChallenge(e){e.preventDefault();try{await db.collection('reward_challenges').add({title:$('ch-title').value,requiredOrders:Number($('ch-orders').value),reward:$('ch-reward').value,endDate:$('ch-end').value,status:'active',createdBy:auth.currentUser.uid,createdAt:new Date().toISOString()});toast('Challenge published');e.target.reset();loadAll()}catch(x){toast(x.message,true)}}
-async function saveRewardSetting(){try{await db.collection('reward_challenges').doc('_settings').set({type:'settings',spinEnabled:$('spin-enabled').checked,pointsEnabled:$('points-enabled').checked,drawEnabled:$('draw-enabled').checked,updatedAt:new Date().toISOString(),updatedBy:auth.currentUser.uid},{merge:true});toast('Reward controls updated for NexCart')}catch(e){toast(e.message,true)}}
+async function saveRewardSetting(){try{await db.collection('reward_challenges').doc('_settings').set({type:'settings',spinEnabled:$('spin-enabled').checked,pointsEnabled:$('points-enabled').checked,drawEnabled:$('draw-enabled').checked,updatedAt:new Date().toISOString(),updatedBy:auth.currentUser.uid},{merge:true});toast('Reward controls updated for Zorra')}catch(e){toast(e.message,true)}}
 function renderReturns(){$('returns-body').innerHTML=S.returns.map(r=>`<tr><td><b>#${esc(r.id.slice(-7))}</b><br><small>${date(r.createdAt)}</small></td><td>${esc(r.customerName||r.customerUid||'Customer')}</td><td>${esc(r.reason||'—')}</td><td><span class="pill ${statusClass(r.status)}">${esc(r.status||'Pending')}</span></td><td><button class="mini" onclick="updateReturn('${r.id}','approved')">Approve</button><button class="mini danger" onclick="updateReturn('${r.id}','rejected')">Reject</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">No return requests</td></tr>'}
 async function updateReturn(id,status){try{await db.collection('return_requests').doc(id).update({status,reviewedAt:new Date().toISOString(),reviewedBy:auth.currentUser.uid});loadAll()}catch(e){toast(e.message,true)}}
 function renderReviews(){$('reviews-list').innerHTML=S.reviews.slice(0,12).map(r=>`<div style="padding:11px 0;border-bottom:1px solid #eee"><b>${'★'.repeat(Math.max(1,Math.min(5,Number(r.rating||5))))}</b> <span class="muted">${esc(r.userName||'Customer')}</span><div style="font-size:.78rem;margin-top:4px">${esc(r.comment||r.review||'No comment')}</div></div>`).join('')||'<div class="empty">No reviews yet</div>'}
@@ -722,4 +722,3 @@ setInterval(()=>{const d=new Date();if($('clock'))$('clock').textContent=d.toLoc
 </script>
 <script src="nexcart-notifications.js"></script>
 </body></html>
-
