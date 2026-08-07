@@ -645,9 +645,13 @@ async function loadAll(){
   const refresh=document.querySelector('.refresh');if(refresh){refresh.disabled=true;refresh.innerHTML='<span class="loader"></span>';}
   try{
     const names=['orders','shops','products','users','delivery_partners','reward_claim_requests','return_requests','reviews','admin_banners','reward_challenges'];
-    const data=await Promise.all(names.map(name=>getCol(name)));
-    [S.orders,S.shops,S.products,S.users,S.partners,S.claims,S.returns,S.reviews,S.banners,S.challenges]=data;
-    renderAll();renderRewardsLeaderboard();renderNotificationRecipients();$('last-refresh').textContent=new Date().toLocaleString('en-IN');toast('Admin data refreshed');
+    const keys=['orders','shops','products','users','partners','claims','returns','reviews','banners','challenges'];
+    const results=await Promise.allSettled(names.map(name=>getCol(name)));
+    const failures=[];
+    results.forEach((result,index)=>{if(result.status==='fulfilled'){S[keys[index]]=result.value;}else{S[keys[index]]=[];failures.push(names[index]+': '+(result.reason&&result.reason.message||'Access failed'));}});
+    renderAll();renderRewardsLeaderboard();renderNotificationRecipients();$('last-refresh').textContent=new Date().toLocaleString('en-IN');
+    const live=document.querySelector('.live');if(live){live.title=failures.join('\n');live.innerHTML='<span class="dot"></span>'+(failures.length?('Firebase partial · '+(names.length-failures.length)+'/'+names.length):'Live Firebase');}
+    if(failures.length){console.warn('Admin collections not loaded:',failures);toast('Loaded available data. '+failures.length+' collection'+(failures.length===1?'':'s')+' need Firestore permission.',true);}else{toast('Admin data refreshed');}
   }catch(error){toast('Could not load admin data: '+error.message,true);}
   finally{if(refresh){refresh.disabled=false;refresh.textContent='Refresh';}}
 }
